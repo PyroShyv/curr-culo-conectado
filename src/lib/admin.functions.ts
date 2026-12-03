@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { criarContaSchema, editarUsuarioSchema, exigirAdministrador, idSchema, papelSchema } from "./admin-schema";
+import { removerContaAdministrativamente } from "./excluir-conta";
 
 export const obterAdministracao = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -69,6 +70,20 @@ export const excluirCurriculo = createServerFn({ method: "POST" })
     exigirAdministrador(!role.error && Boolean(role.data));
     const result = await context.supabase.from("curriculos").delete().eq("id", data.id).select("id").single();
     return { ok: !result.error, mensagem: result.error ? "Não foi possível excluir este currículo." : "Currículo excluído. A conta de acesso foi mantida." };
+  });
+
+export const excluirConta = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => idSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    exigirAdministrador(!role.error && Boolean(role.data));
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    return removerContaAdministrativamente(true, context.userId, data.id, {
+      removerAcesso: async () => await context.supabase.rpc("set_admin_role", { _target: data.id, _enabled: false }),
+      apagarConta: async () => await supabaseAdmin.auth.admin.deleteUser(data.id),
+      apagarCurriculos: async () => await supabaseAdmin.from("curriculos").delete().eq("user_id", data.id),
+    });
   });
 
 export const editarUsuario = createServerFn({ method: "POST" })

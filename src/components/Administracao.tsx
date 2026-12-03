@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Pencil, Plus, RefreshCw, ShieldCheck, Trash2, UserMinus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { alterarAdministrador, criarContaManual, editarUsuario, excluirCurriculo, obterAdministracao } from "@/lib/admin.functions";
+import { alterarAdministrador, criarContaManual, editarUsuario, excluirConta, excluirCurriculo, obterAdministracao } from "@/lib/admin.functions";
 import { criarContaSchema, editarUsuarioSchema } from "@/lib/admin-schema";
 import { CurriculoImpressao, EscolherModelo, type Modelo } from "./CurriculoImpressao";
 
@@ -18,6 +18,7 @@ export function Administracao() {
   const editar = useServerFn(editarUsuario);
   const papel = useServerFn(alterarAdministrador);
   const excluir = useServerFn(excluirCurriculo);
+  const removerConta = useServerFn(excluirConta);
   const navigate = useNavigate();
   const [dados, setDados] = useState<Dados | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -136,6 +137,7 @@ export function Administracao() {
               const r = dados.curriculos.find((c) => c.user_id === u.id);
               return <tr key={u.id}><td>{u.email}{u.id === dados.userId && <small> · Você</small>}</td><td>{r?.nome || "—"}</td><td>{admin ? "Administrador" : "Aluno"}</td>
                 <td><div className="c-admin-actions"><Button variant="outline" disabled={ocupado} onClick={() => { setMensagem(""); setEditando({ id: u.id, nome: r?.nome || u.email, email: u.email, senha: "" }); }}><Pencil />Editar</Button><Button variant="outline" disabled={ocupado || (admin && dados.administradores.length === 1)} onClick={() => setConfirmacao({ titulo: admin ? "Remover administrador?" : "Adicionar administrador?", detalhe: admin ? "A conta será mantida, mas perderá acesso à coordenação." : "Esta conta poderá ver todos os currículos, excluir currículos e gerenciar administradores.", executar: () => papel({ data: { id: u.id, habilitar: !admin } }) })}>{admin ? <UserMinus /> : <ShieldCheck />}{admin ? "Remover acesso" : "Tornar admin"}</Button>
+                <Button variant="destructive" size="icon" title={u.id === dados.userId ? "Sua conta não pode ser excluída por você" : "Excluir conta e currículo"} aria-label={`Excluir conta de ${u.email}`} disabled={ocupado || u.id === dados.userId || (admin && dados.administradores.length === 1)} onClick={() => setConfirmacao({ titulo: "Excluir conta?", detalhe: `A conta de ${u.email} e todos os seus currículos serão apagados definitivamente. A pessoa perderá o acesso à plataforma. Esta ação não pode ser desfeita.`, executar: () => removerConta({ data: { id: u.id } }) })}><Trash2 /></Button>
                 </div></td></tr>;
             })}</tbody>
           </table></div>

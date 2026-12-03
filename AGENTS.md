@@ -36,4 +36,6 @@ use the editor.
 - Change administrative roles through the transactional set_admin_role function; its lock and last-administrator guard prevent simultaneous removals from leaving no administrator.
 - Serialize autosave writes and keep owner-scoped recovery drafts until the newest write succeeds; stale requests must never overwrite newer input.
 - Render print models from the same curriculum record in a hidden print area; document variants do not duplicate stored data.
+- Restrict print output to the document subtree and its ancestors so hosting-injected interface elements never enter PDFs.
+- Delete accounts only through authenticated administrator functions, reject self-deletion, revoke roles through the transactional guard, and explicitly clean up curricula because their user IDs do not cascade from Auth.
 <!-- AGENT-MEMORY:END -->

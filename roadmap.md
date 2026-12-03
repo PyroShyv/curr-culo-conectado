@@ -1,5 +1,8 @@
 # Tarefas
 
+- [x] Excluir a marca da plataforma somente na impressão/PDF e verificar todos os modelos.
+- [x] Adicionar exclusão administrativa de contas com confirmação e verificar com uma conta temporária.
+
 - [x] Trocar o acesso do cuidador de CPF para e-mail e senha, com cadastro e confirmação por e-mail.
 - [x] Remover todos os currículos de exemplo e a conta/currículo de Wendell.
 - [x] Mostrar edição apenas ao dono do currículo e permitir salvar as alterações.

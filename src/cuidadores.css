@@ -453,7 +453,9 @@ label.op input { width: 21px; height: 21px; margin: 0; flex: none; accent-color:
 
 @page { size: A4 portrait; margin: 16mm; }
 @media print {
-  .cuid-body { padding: 0 !important; background: #fff !important; min-height: 0 !important; }
+  /* Only the document and its ancestors may print, including when hosting injects a badge outside the app. */
+  body:has(#area-impressao) *:not(#area-impressao):not(#area-impressao *):not(:has(#area-impressao)) { display: none !important; }
+  .cuid-body { padding: 0 !important; background: var(--c-print-paper) !important; min-height: 0 !important; }
   .cuid-body > .wrap, .cuid-body > .aviso, .modal-fundo { display: none !important; }
   #area-impressao { display: block !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
