@@ -6,9 +6,9 @@ describe("permissões administrativas", () => {
     expect(() => exigirAdministrador(false)).toThrow();
     expect(() => exigirAdministrador(true)).not.toThrow();
   });
-  it("valida e-mail individual, senha e tipo de acesso no cadastro manual", () => {
-    expect(criarContaSchema.safeParse({ nome: "Aluno", email: "não é email", senha: "abcdef123", administrador: false, ativar: false }).success).toBe(false);
-    expect(criarContaSchema.safeParse({ nome: "Aluno", email: "aluno@teste.com", senha: "abcdef123", administrador: true, ativar: true }).success).toBe(true);
+  it("valida cadastro manual liberado sem confirmação de e-mail", () => {
+    expect(criarContaSchema.safeParse({ nome: "Aluno", email: "não é email", senha: "abcdef123", administrador: false }).success).toBe(false);
+    expect(criarContaSchema.safeParse({ nome: "Aluno", email: "aluno@teste.com", senha: "abcdef123", administrador: true }).success).toBe(true);
     expect(papelSchema.safeParse({ id: "não-uuid", habilitar: true }).success).toBe(false);
   });
   it("valida edição de e-mail e senha opcional do usuário", () => {

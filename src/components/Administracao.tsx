@@ -4,13 +4,13 @@ import { useServerFn } from "@tanstack/react-start";
 import { Pencil, Plus, RefreshCw, ShieldCheck, Trash2, UserMinus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { alterarAdministrador, criarContaManual, editarUsuario, excluirCurriculo, obterAdministracao, reenviarConfirmacao } from "@/lib/admin.functions";
+import { alterarAdministrador, criarContaManual, editarUsuario, excluirCurriculo, obterAdministracao } from "@/lib/admin.functions";
 import { criarContaSchema, editarUsuarioSchema } from "@/lib/admin-schema";
 import { CurriculoImpressao, EscolherModelo, type Modelo } from "./CurriculoImpressao";
 
 type Dados = Awaited<ReturnType<typeof obterAdministracao>>;
 type Curriculo = Dados["curriculos"][number];
-const vazio = { nome: "", email: "", senha: "", administrador: false, ativar: false };
+const vazio = { nome: "", email: "", senha: "", administrador: false };
 
 export function Administracao() {
   const consultar = useServerFn(obterAdministracao);
@@ -18,7 +18,6 @@ export function Administracao() {
   const editar = useServerFn(editarUsuario);
   const papel = useServerFn(alterarAdministrador);
   const excluir = useServerFn(excluirCurriculo);
-  const reenviar = useServerFn(reenviarConfirmacao);
   const navigate = useNavigate();
   const [dados, setDados] = useState<Dados | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -135,9 +134,8 @@ export function Administracao() {
             </tr>) : usuarios.map((u) => {
               const admin = dados.administradores.includes(u.id);
               const r = dados.curriculos.find((c) => c.user_id === u.id);
-              return <tr key={u.id}><td>{u.email}{u.id === dados.userId && <small> · Você</small>}</td><td>{r?.nome || "—"}</td><td>{admin ? "Administrador" : "Aluno"}{!u.confirmado && <small> · Aguardando confirmação</small>}</td>
+              return <tr key={u.id}><td>{u.email}{u.id === dados.userId && <small> · Você</small>}</td><td>{r?.nome || "—"}</td><td>{admin ? "Administrador" : "Aluno"}</td>
                 <td><div className="c-admin-actions"><Button variant="outline" disabled={ocupado} onClick={() => { setMensagem(""); setEditando({ id: u.id, nome: r?.nome || u.email, email: u.email, senha: "" }); }}><Pencil />Editar</Button><Button variant="outline" disabled={ocupado || (admin && dados.administradores.length === 1)} onClick={() => setConfirmacao({ titulo: admin ? "Remover administrador?" : "Adicionar administrador?", detalhe: admin ? "A conta será mantida, mas perderá acesso à coordenação." : "Esta conta poderá ver todos os currículos, excluir currículos e gerenciar administradores.", executar: () => papel({ data: { id: u.id, habilitar: !admin } }) })}>{admin ? <UserMinus /> : <ShieldCheck />}{admin ? "Remover acesso" : "Tornar admin"}</Button>
-                  {!u.confirmado && <Button variant="outline" disabled={ocupado} onClick={() => void agir(() => reenviar({ data: { id: u.id } }))}>Reenviar confirmação</Button>}
                 </div></td></tr>;
             })}</tbody>
           </table></div>
@@ -152,7 +150,6 @@ export function Administracao() {
         <div className="campo"><label htmlFor="novo-senha">Senha inicial</label><input id="novo-senha" type="password" autoComplete="new-password" minLength={8} value={form.senha} onChange={(e) => setForm({ ...form, senha: e.target.value })} required /></div>
       </div>
       <label className="op"><input type="checkbox" checked={form.administrador} onChange={(e) => setForm({ ...form, administrador: e.target.checked })} />Acesso de administrador</label>
-      <label className="op"><input type="checkbox" checked={form.ativar} onChange={(e) => setForm({ ...form, ativar: e.target.checked })} />Ativar conta imediatamente (cadastro conferido)</label>
       <p role="status" className="erro">{mensagem}</p>
       <div className="linha"><Button variant="outline" disabled={ocupado} type="button" onClick={() => { setCriando(false); setForm(vazio); }}>Cancelar</Button><Button className="btn" disabled={ocupado} type="submit">{ocupado ? "Cadastrando…" : "Salvar cadastro"}</Button></div>
     </form></div>}

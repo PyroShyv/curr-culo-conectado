@@ -9,11 +9,11 @@ export const obterAdministracao = createServerFn({ method: "POST" })
     if (error) throw new Error("Não foi possível verificar o acesso.");
     exigirAdministrador(Boolean(admin));
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const usuarios: { id: string; email: string; confirmado: boolean }[] = [];
+    const usuarios: { id: string; email: string }[] = [];
     for (let page = 1; ; page++) {
       const result = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 100 });
       if (result.error) throw new Error("Não foi possível carregar as contas.");
-      usuarios.push(...result.data.users.map((u) => ({ id: u.id, email: u.email || "", confirmado: Boolean(u.email_confirmed_at) })));
+      usuarios.push(...result.data.users.map((u) => ({ id: u.id, email: u.email || "" })));
       if (result.data.users.length < 100) break;
     }
     const [curriculos, roles] = await Promise.all([
@@ -31,7 +31,7 @@ export const criarContaManual = createServerFn({ method: "POST" })
     const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     exigirAdministrador(!role.error && Boolean(role.data));
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const result = await supabaseAdmin.auth.admin.createUser({ email: data.email, password: data.senha, email_confirm: data.ativar });
+    const result = await supabaseAdmin.auth.admin.createUser({ email: data.email, password: data.senha, email_confirm: true });
     if (result.error || !result.data.user) {
       return { ok: false, mensagem: /already|registered|exists/i.test(result.error?.message || "") ? "Este e-mail já está cadastrado." : "Não foi possível criar a conta. Confira o e-mail e use uma senha mais forte." };
     }
@@ -49,11 +49,7 @@ export const criarContaManual = createServerFn({ method: "POST" })
         return { ok: false, mensagem: "Não foi possível atribuir a administração; o cadastro foi cancelado." };
       }
     }
-    if (!data.ativar) {
-      const sent = await supabaseAdmin.auth.resend({ type: "signup", email: data.email });
-      if (sent.error) return { ok: true, mensagem: "Conta criada, mas a confirmação não foi enviada. Use Reenviar confirmação na lista." };
-    }
-    return { ok: true, mensagem: data.ativar ? "Conta criada e ativada." : "Conta criada. Enviamos a confirmação por e-mail." };
+    return { ok: true, mensagem: "Conta criada e liberada para acesso imediato." };
   });
 
 export const alterarAdministrador = createServerFn({ method: "POST" })
@@ -73,19 +69,6 @@ export const excluirCurriculo = createServerFn({ method: "POST" })
     exigirAdministrador(!role.error && Boolean(role.data));
     const result = await context.supabase.from("curriculos").delete().eq("id", data.id).select("id").single();
     return { ok: !result.error, mensagem: result.error ? "Não foi possível excluir este currículo." : "Currículo excluído. A conta de acesso foi mantida." };
-  });
-
-export const reenviarConfirmacao = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input) => idSchema.parse(input))
-  .handler(async ({ data, context }) => {
-    const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    exigirAdministrador(!role.error && Boolean(role.data));
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const user = await supabaseAdmin.auth.admin.getUserById(data.id);
-    if (!user.data.user?.email) return { ok: false, mensagem: "Conta não encontrada." };
-    const sent = await supabaseAdmin.auth.resend({ type: "signup", email: user.data.user.email });
-    return { ok: !sent.error, mensagem: sent.error ? "Não foi possível enviar. Aguarde e tente novamente." : "Confirmação enviada." };
   });
 
 export const editarUsuario = createServerFn({ method: "POST" })

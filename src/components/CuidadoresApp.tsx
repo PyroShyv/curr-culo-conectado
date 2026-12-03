@@ -132,7 +132,6 @@ export function CuidadoresApp() {
   const [base, setBase] = useState("");
   const [emailLogin, setEmailLogin] = useState("");
   const [senha, setSenha] = useState("");
-  const [cadastroEnviado, setCadastroEnviado] = useState("");
   const [enviando, setEnviando] = useState(false);
   const fotoRef = useRef<HTMLInputElement>(null);
   const salvador = useRef<Autosalvador<Rec> | null>(null);
@@ -262,18 +261,13 @@ export function CuidadoresApp() {
 
   async function autenticar(modo: "entrar" | "criar") {
     setErro("");
-    setCadastroEnviado("");
     const email = emailLogin.trim().toLowerCase();
     if (!emailValido(email)) return setErro("Digite um e-mail válido, por exemplo voce@email.com.");
     if (senha.length < 6) return setErro("A senha precisa ter pelo menos 6 caracteres.");
     setEnviando(true);
 
     if (modo === "criar") {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password: senha,
-        options: { emailRedirectTo: window.location.origin },
-      });
+      const { data, error } = await supabase.auth.signUp({ email, password: senha });
       setEnviando(false);
       if (error) {
         if (/email address is not allowed/i.test(error.message)) return setErro("Esse e-mail não é aceito. Use um endereço real que você consiga abrir.");
@@ -285,7 +279,7 @@ export function CuidadoresApp() {
       if (data.session?.user) {
         await carregarMeu(data.session.user.id, true, email);
       } else {
-        setCadastroEnviado(email);
+        setErro("Conta criada. Clique em “Entrar” para acessar seu currículo.");
       }
       return;
     }
@@ -293,7 +287,6 @@ export function CuidadoresApp() {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password: senha });
     setEnviando(false);
     if (error) {
-      if (/email.*confirm|confirm.*email/i.test(error.message)) return setErro("Confirme seu e-mail antes de entrar. Procure nossa mensagem na sua caixa de entrada e no spam.");
       if (/invalid|credentials|password/i.test(error.message)) return setErro("E-mail ou senha incorretos. Confira os dados e tente de novo.");
       return setErro("Não foi possível entrar agora. Tente novamente.");
     }
@@ -307,7 +300,6 @@ export function CuidadoresApp() {
     await supabase.auth.signOut();
     setRec(null);
     setEmailLogin("");
-    setCadastroEnviado("");
     ir("inicio");
   }
 
@@ -421,7 +413,6 @@ export function CuidadoresApp() {
                   <button className="btn sec" type="button" disabled={enviando} onClick={() => void autenticar("criar")}>{enviando ? "Aguarde…" : "Criar conta"}</button>
                 </div>
               </form>
-              {cadastroEnviado && <p className="nota" role="status">Enviamos um link de confirmação para {cadastroEnviado}. Abra seu e-mail e clique no link para ativar sua conta.</p>}
             </>
           )}
           <hr className="div" />
