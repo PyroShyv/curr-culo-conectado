@@ -15,6 +15,20 @@
       "when": 1795561659419,
       "tag": "0001_administracao_curriculos",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796771088849,
+      "tag": "0002_migration",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796771123626,
+      "tag": "0003_migration",
+      "breakpoints": true
     }
   ]
 }

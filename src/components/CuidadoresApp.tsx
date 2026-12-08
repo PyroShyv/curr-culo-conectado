@@ -8,10 +8,13 @@ import { CurriculoImpressao, EscolherModelo, type Modelo } from "@/components/Cu
 import { emailValido, formatarFone, soDigitos } from "@/lib/cpf";
 import { linkCurriculo, linkWhatsapp, podeEditarCurriculo } from "@/lib/curriculo";
 import { Autosalvador, type EstadoSalvamento } from "@/lib/autosalvar";
+import { Comunidade } from "@/components/Comunidade";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
+import { Home, LogOut, MessagesSquare, Search, ShieldCheck, User, FileText } from "lucide-react";
 import fotoAcesso from "@/assets/cuidadora-idosa.png.asset.json";
 
 type Rec = Database["public"]["Tables"]["curriculos"]["Row"];
-type View = "inicio" | "cadastro" | "pronto" | "curriculo" | "buscar";
+type View = "inicio" | "cadastro" | "pronto" | "curriculo" | "buscar" | "comunidade";
 
 const ETAPAS = ["Dados pessoais", "Experiência profissional", "Formação e cursos", "Habilidades e disponibilidade", "Apresentação pessoal"];
 const TEMPO = ["Sem experiência profissional", "Menos de 1 ano", "De 1 a 2 anos", "De 3 a 5 anos", "De 6 a 10 anos", "Mais de 10 anos"];
@@ -199,6 +202,7 @@ export function CuidadoresApp() {
         }
       });
     } else if (hash === "buscar") setView("buscar");
+    else if (hash === "comunidade") setView("comunidade");
     carregarLista();
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
       setUserId(session?.user.id ?? null);
@@ -658,27 +662,34 @@ export function CuidadoresApp() {
     );
   }
 
+  const cidadesComunidade = Array.from(new Set([rec?.cidade?.trim() ?? "", ...lista.map((c) => c.cidade.trim())].filter(Boolean))).sort((x, y) => x.localeCompare(y, "pt-BR"));
   let corpo: ReactNode;
   if (view === "cadastro" && rec) corpo = telaCadastro();
   else if (view === "pronto" && rec) corpo = telaPronto();
   else if (view === "curriculo") corpo = telaCurriculo();
   else if (view === "buscar") corpo = telaBusca();
+  else if (view === "comunidade") corpo = <Comunidade userId={userId} admin={admin} cidades={cidadesComunidade} cidadeInicial={rec?.cidade?.trim() ?? ""} onEntrar={() => ir("inicio")} />;
   else corpo = telaInicio();
 
   return (
+    <SidebarProvider>
+      <MenuLateral
+        ativo={view === "comunidade" ? "comunidade" : view === "cadastro" || view === "pronto" ? "meu" : abaAtiva}
+        logado={!!userId} admin={admin} email={emailLogado}
+        onIr={(v) => { if (v === "buscar") carregarLista(); if (v === "meu") { if (rec) ir(rec.done ? "pronto" : "cadastro"); else ir("inicio"); } else ir(v); }}
+        onSair={sair}
+      />
+      <SidebarInset>
     <div className="cuid-body">
       <div className="wrap">
         <header className="topo">
-          <p className="marca">
-            <span className="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg></span>
-            Cuidadores de Idosos
-          </p>
-          <nav className="abas" aria-label="Principal">
-            <button className="aba" type="button" aria-current={abaAtiva === "inicio" ? "page" : undefined} onClick={() => ir("inicio")}>Início</button>
-            <button className="aba" type="button" aria-current={abaAtiva === "buscar" ? "page" : undefined} onClick={() => { carregarLista(); ir("buscar"); }}>Buscar cuidadores</button>
-            {admin && <Button asChild variant="ghost" className="aba"><Link to="/administracao">Administração</Link></Button>}
-            {userId && <button className="aba" type="button" onClick={sair}>Sair</button>}
-          </nav>
+          <div className="menu-lateral-topo">
+            <SidebarTrigger aria-label="Abrir menu" />
+            <p className="marca">
+              <span className="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg></span>
+              Cuidadores de Idosos
+            </p>
+          </div>
         </header>
         <main tabIndex={-1}><div className={`miolo${largo ? " largo" : ""}`}>{corpo}</div></main>
         <p className="rodape">Os currículos ficam salvos com segurança no nosso banco de dados.</p>
@@ -687,5 +698,58 @@ export function CuidadoresApp() {
       {imprimindo && <div id="area-impressao"><CurriculoImpressao r={imprimindo} modelo={modelo} /></div>}
       {aviso && <div className="aviso" role="status" aria-live="polite">{aviso}</div>}
     </div>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
+
+type ItemMenu = "inicio" | "buscar" | "comunidade" | "meu";
+
+function MenuLateral({ ativo, logado, admin, email, onIr, onSair }: { ativo: ItemMenu; logado: boolean; admin: boolean; email: string; onIr: (v: ItemMenu) => void; onSair: () => void }) {
+  const { isMobile, setOpenMobile } = useSidebar();
+  const itens: { id: ItemMenu; titulo: string; icone: typeof Home }[] = [
+    { id: "inicio", titulo: "Início", icone: Home },
+    { id: "buscar", titulo: "Buscar cuidadores", icone: Search },
+    { id: "comunidade", titulo: "Comunidade", icone: MessagesSquare },
+    ...(logado ? [{ id: "meu" as const, titulo: "Meu currículo", icone: FileText }] : []),
+  ];
+  const clicar = (v: ItemMenu) => { onIr(v); if (isMobile) setOpenMobile(false); };
+  return (
+    <Sidebar>
+      <SidebarHeader><p className="px-2 pt-2 text-base font-bold">Cuidadores de Idosos</p></SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Menu</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {itens.map((it) => (
+                <SidebarMenuItem key={it.id}>
+                  <SidebarMenuButton isActive={ativo === it.id} tooltip={it.titulo} onClick={() => clicar(it.id)}>
+                    <it.icone /><span>{it.titulo}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+              {admin && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild tooltip="Administração"><Link to="/administracao"><ShieldCheck /><span>Administração</span></Link></SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      {logado && (
+        <SidebarFooter>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <div className="flex items-center gap-2 px-2 py-1.5 min-w-0"><User className="h-5 w-5 shrink-0" /><span className="truncate text-xs text-muted-foreground">{email}</span></div>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={() => { if (isMobile) setOpenMobile(false); onSair(); }}><LogOut /><span>Sair</span></SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+      )}
+    </Sidebar>
   );
 }

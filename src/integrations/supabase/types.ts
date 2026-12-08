@@ -41,6 +41,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bairro?: string
           certs?: string
@@ -95,12 +96,41 @@ export type Database = {
         }
         Relationships: []
       }
+      mensagens_comunidade: {
+        Row: {
+          autor_nome: string
+          cidade: string
+          created_at: string
+          id: string
+          texto: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          autor_nome?: string
+          cidade: string
+          created_at?: string
+          id?: string
+          texto: string
+          user_id: string
+        }
+        Update: {
+          autor_nome?: string
+          cidade?: string
+          created_at?: string
+          id?: string
+          texto?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
