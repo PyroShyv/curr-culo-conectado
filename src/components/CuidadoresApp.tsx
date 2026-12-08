@@ -361,72 +361,54 @@ export function CuidadoresApp() {
 
   /* ---------- telas ---------- */
   function telaInicio() {
-    const link = base + "#inicio";
     return (
-      <div className="home-grade">
-        <section className="intro" aria-labelledby="t-home">
-          <p className="eyebrow">Currículo para cuidadores</p>
-          <h1 id="t-home">Encontre ou seja um cuidador de idosos.</h1>
-          <p className="apoio">Cadastre seu currículo para apresentar suas qualificações e disponibilidade às famílias.</p>
-          <p className="nota">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#29483D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-            Seu e-mail e sua senha são a chave do seu cadastro.
-          </p>
-          {base && (
-            <aside className="card desk qrmini" aria-labelledby="t-qr">
-              <Qr texto={link} />
-              <div style={{ display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
-                <h2 id="t-qr">Acesse pelo celular</h2>
-                <p>Aponte a câmera para o QR code ou copie o link do site.</p>
-                <div className="link-copia"><code>{link}</code>
-                  <button className="btn peq sec" type="button" onClick={() => navigator.clipboard?.writeText(link).then(() => mostrarAviso("Link copiado."), () => mostrarAviso("Não foi possível copiar."))}>Copiar link</button>
-                </div>
-              </div>
-            </aside>
-          )}
+      <div className="split">
+        <section className="split-foto" aria-labelledby="t-home">
+          <img src={fotoAcesso.url} alt="Cuidadora sorrindo ao lado de uma pessoa idosa em casa" />
+          <div className="split-scrim" aria-hidden="true" />
+          <div className="split-hero">
+            <span className="split-selo">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+              Feito para quem cuida com carinho
+            </span>
+            <h1 id="t-home">Cuidado que encontra<br />quem precisa</h1>
+          </div>
         </section>
-        <section className="card" aria-labelledby="t-form">
-          <figure className="acesso-foto">
-            <img src={fotoAcesso.url} alt="Cuidadora sorrindo ao lado de uma pessoa idosa em casa" />
-            <figcaption>Cuidadoras e famílias se encontram aqui.</figcaption>
-          </figure>
-          <p className="eyebrow">Acesso do cuidador</p>
-          {userId && rec ? (
-            <>
-              <h2 id="t-form" className="h2g">Olá{rec.nome ? `, ${rec.nome.split(" ")[0]}` : ""}!</h2>
-              <p className="dica">Você entrou com o e-mail {emailLogado}.</p>
-              <div className="linha">
-                <button className="btn" type="button" onClick={() => { setStep(rec.done ? 1 : rec.passo || 1); setVoltou(false); ir("cadastro"); }}>{rec.done ? "Editar meu currículo" : "Continuar meu currículo"}</button>
-                <button className="btn sec" type="button" onClick={sair}>Sair</button>
-              </div>
-            </>
-          ) : (
-            <>
-              <h2 id="t-form" className="h2g">Vamos começar?</h2>
-              <p className="dica">Entre com sua conta ou crie uma agora. Depois, seu currículo é preenchido em cinco etapas.</p>
-              <form onSubmit={(e) => { e.preventDefault(); void autenticar("entrar"); }} noValidate className="acesso-bloco">
-                <div className="campo">
-                  <label htmlFor="email-acesso">Seu e-mail</label>
-                  <input id="email-acesso" type="email" inputMode="email" autoComplete="email" placeholder="voce@email.com" value={emailLogin} onChange={(e) => setEmailLogin(e.target.value)} />
-                </div>
-                <div className="campo">
-                  <label htmlFor="senha">Senha</label>
-                  <div className="senha-linha">
-                    <input id="senha" type={verSenha ? "text" : "password"} autoComplete="current-password" placeholder="Pelo menos 6 caracteres" value={senha} onChange={(e) => setSenha(e.target.value)} />
+        <section className="split-painel" aria-labelledby="t-form">
+          <div className="split-card">
+            {userId && rec ? (
+              <>
+                <h2 id="t-form" className="split-h">Olá{rec.nome ? `, ${rec.nome.split(" ")[0]}` : ""}!</h2>
+                <p className="split-sub">Você entrou com o e-mail <b>{emailLogado}</b>.</p>
+                <button className="split-btn" type="button" onClick={() => { setStep(rec.done ? 1 : rec.passo || 1); setVoltou(false); ir("cadastro"); }}>
+                  <span>{rec.done ? "Editar meu currículo" : "Continuar meu currículo"}</span>
+                  <svg width="14" height="14" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3 11h15.4M11 3.3l7.7 7.7-7.7 7.7" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </button>
+                <div className="split-ou"><i /><b>OU</b><i /></div>
+                <button className="split-btn2" type="button" onClick={sair}>Sair</button>
+              </>
+            ) : (
+              <>
+                <h2 id="t-form" className="split-h">Bem-vindo de volta!</h2>
+                <p className="split-sub"><b>Entre</b> para cuidar do seu currículo.</p>
+                <form onSubmit={(e) => { e.preventDefault(); void autenticar("entrar"); }} noValidate className="split-form">
+                  <input id="email-acesso" className="split-campo" aria-label="Seu e-mail" type="email" inputMode="email" autoComplete="email" placeholder="Ex.: maria@gmail.com" value={emailLogin} onChange={(e) => setEmailLogin(e.target.value)} />
+                  <div className="split-campo split-senha">
+                    <input id="senha" aria-label="Senha" type={verSenha ? "text" : "password"} autoComplete="current-password" placeholder="Senha" value={senha} onChange={(e) => setSenha(e.target.value)} />
                     <button className="mostrar-senha" type="button" aria-pressed={verSenha} onClick={() => setVerSenha((v) => !v)}>{verSenha ? "Ocultar" : "Mostrar"}</button>
                   </div>
-                  <p className="dica" style={{ marginTop: 6 }}>Use sua senha para entrar ou escolha uma senha para criar sua conta.</p>
-                </div>
-                <p className="erro" role="alert">{erro}</p>
-                <div className="linha" role="group" aria-label="Entrar ou criar conta">
-                  <button className="btn" type="submit" disabled={enviando}>{enviando ? "Aguarde…" : "Entrar"}</button>
-                  <button className="btn sec" type="button" disabled={enviando} onClick={() => void autenticar("criar")}>{enviando ? "Aguarde…" : "Criar conta"}</button>
-                </div>
-              </form>
-            </>
-          )}
-          <hr className="div" />
-          <p className="dica centro">Você é de uma família? <button className="btn peq sec" type="button" onClick={() => ir("buscar")} style={{ marginLeft: 6 }}>Buscar cuidadores</button></p>
+                  <p className="erro" role="alert">{erro}</p>
+                  <button className="split-btn" type="submit" disabled={enviando}>
+                    <span>{enviando ? "Aguarde…" : "Entrar"}</span>
+                    <svg width="14" height="14" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3 11h15.4M11 3.3l7.7 7.7-7.7 7.7" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  </button>
+                  <div className="split-ou"><i /><b>OU</b><i /></div>
+                  <button className="split-btn2" type="button" disabled={enviando} onClick={() => void autenticar("criar")}>Criar conta com este e-mail e senha</button>
+                </form>
+              </>
+            )}
+            <p className="split-rodape">Você é de uma família? <button type="button" onClick={() => { carregarLista(); ir("buscar"); }}>Buscar cuidadores</button></p>
+          </div>
         </section>
       </div>
     );

@@ -472,3 +472,41 @@ label.op input { width: 21px; height: 21px; margin: 0; flex: none; accent-color:
   #area-impressao { display: block !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Tela inicial em duas colunas */
+.split { display: grid; grid-template-columns: 57fr 43fr; gap: 14px; min-height: min(86vh, 880px); }
+.split-foto { position: relative; border-radius: 26px; overflow: hidden; background: var(--green); }
+.split-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 30%; }
+.split-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,10,13,0) 40%, rgba(7,10,13,.62) 100%); }
+.split-hero { position: absolute; left: 34px; right: 34px; bottom: 34px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.split-selo { display: inline-flex; align-items: center; gap: 10px; height: 37px; padding: 0 16px 0 18px; border-radius: 999px; background: rgba(47,42,39,.86); backdrop-filter: blur(7px) saturate(120%); color: #fff; font-size: 13.6px; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.14); }
+.split-hero h1 { margin: 0; color: #fff; font-size: clamp(34px, 4.4vw, 64px); line-height: 1; letter-spacing: -.028em; font-weight: 700; text-shadow: 0 2px 18px rgba(0,0,0,.3); }
+.split-painel { display: flex; }
+.split-card { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 48px clamp(24px, 4vw, 62px); border-radius: 26px; background: rgba(254,254,254,.95); border: 1px solid rgba(0,0,0,.04); box-shadow: 1px 10px 14px rgba(10,14,20,.14), 0 1px 3px rgba(10,14,20,.05); }
+.split-h { margin: 0; text-align: center; color: #2c3343; font-size: clamp(30px, 3vw, 42px); letter-spacing: -.06em; font-weight: 700; }
+.split-sub { margin: 10px 0 34px; text-align: center; color: #797979; font-size: 19px; }
+.split-sub b { color: #232424; }
+.split-form { display: flex; flex-direction: column; gap: 10px; }
+.split-campo { height: 60px; border-radius: 12px; background: #fafafa; border: 1.5px solid #acacae; padding: 0 18px; font-size: 16px; color: #111; }
+.split-senha { display: flex; align-items: center; gap: 8px; padding-right: 8px; background: #f4f4f4; border-color: transparent; }
+.split-senha input { flex: 1; min-width: 0; padding: 0; box-shadow: none; height: 100%; border: 0; background: transparent; font-size: 16px; outline: none; }
+.split-btn, .split-btn2 { height: 62px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16.4px; cursor: pointer; transition: filter .18s ease, transform .18s cubic-bezier(.2,.7,.3,1), background .18s ease, box-shadow .18s ease; }
+.split-btn { margin-top: 14px; border: 0; color: #fff; background: linear-gradient(180deg, #283139, #293340); box-shadow: 0 8px 20px rgba(18,26,34,.16), 0 2px 5px rgba(18,26,34,.1); }
+.split-btn:hover { filter: brightness(1.12); }
+.split-btn2 { border: 1.5px solid #c8c8ca; background: rgba(255,255,255,.92); color: #232424; }
+.split-btn2:hover { background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.07); }
+.split-btn:active, .split-btn2:active { transform: translateY(1px); }
+.split-btn:disabled, .split-btn2:disabled { opacity: .6; cursor: wait; }
+.split-ou { display: flex; align-items: center; gap: 14px; margin: 26px 0 22px; color: #5a5a5b; font-size: 11.5px; letter-spacing: .8px; }
+.split-ou i { flex: 1; height: 1.5px; background: #b1b1b2; }
+.split-rodape { margin: 30px 0 0; text-align: center; color: #0a0a0a; font-size: 16px; }
+.split-rodape button { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: #000; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; cursor: pointer; }
+.split .erro:empty { display: none; }
+@media (max-width: 760px) {
+  .split { grid-template-columns: 1fr; gap: 0; min-height: 0; }
+  .split-foto { height: clamp(244px, 34svh, 304px); border-radius: 22px 22px 0 0; }
+  .split-hero { left: 20px; bottom: 44px; gap: 12px; }
+  .split-selo { height: 31px; font-size: 11px; padding: 0 12px; }
+  .split-hero h1 { font-size: clamp(28px, 8.4vw, 36px); }
+  .split-card { margin-top: -28px; position: relative; border-radius: 28px 28px 0 0; padding: 36px 24px 30px; box-shadow: 0 -10px 28px rgba(20,28,36,.1); }
+}
