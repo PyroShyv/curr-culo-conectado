@@ -8,6 +8,7 @@ import { CurriculoImpressao, EscolherModelo, type Modelo } from "@/components/Cu
 import { emailValido, formatarFone, soDigitos } from "@/lib/cpf";
 import { linkCurriculo, linkWhatsapp, podeEditarCurriculo } from "@/lib/curriculo";
 import { Autosalvador, type EstadoSalvamento } from "@/lib/autosalvar";
+import fotoAcesso from "@/assets/cuidadora-idosa.png.asset.json";
 
 type Rec = Database["public"]["Tables"]["curriculos"]["Row"];
 type View = "inicio" | "cadastro" | "pronto" | "curriculo" | "buscar";
@@ -133,6 +134,7 @@ export function CuidadoresApp() {
   const [emailLogin, setEmailLogin] = useState("");
   const [senha, setSenha] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [verSenha, setVerSenha] = useState(false);
   const fotoRef = useRef<HTMLInputElement>(null);
   const salvador = useRef<Autosalvador<Rec> | null>(null);
   const avisoT = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -384,6 +386,10 @@ export function CuidadoresApp() {
           )}
         </section>
         <section className="card" aria-labelledby="t-form">
+          <figure className="acesso-foto">
+            <img src={fotoAcesso.url} alt="Cuidadora sorrindo ao lado de uma pessoa idosa em casa" />
+            <figcaption>Cuidadoras e famílias se encontram aqui.</figcaption>
+          </figure>
           <p className="eyebrow">Acesso do cuidador</p>
           {userId && rec ? (
             <>
@@ -397,14 +403,18 @@ export function CuidadoresApp() {
           ) : (
             <>
               <h2 id="t-form" className="h2g">Vamos começar?</h2>
-              <form onSubmit={(e) => { e.preventDefault(); void autenticar("entrar"); }} noValidate style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <p className="dica">Entre com sua conta ou crie uma agora. Depois, seu currículo é preenchido em cinco etapas.</p>
+              <form onSubmit={(e) => { e.preventDefault(); void autenticar("entrar"); }} noValidate className="acesso-bloco">
                 <div className="campo">
                   <label htmlFor="email-acesso">Seu e-mail</label>
                   <input id="email-acesso" type="email" inputMode="email" autoComplete="email" placeholder="voce@email.com" value={emailLogin} onChange={(e) => setEmailLogin(e.target.value)} />
                 </div>
                 <div className="campo">
                   <label htmlFor="senha">Senha</label>
-                  <input id="senha" type="password" autoComplete="current-password" placeholder="Pelo menos 6 caracteres" value={senha} onChange={(e) => setSenha(e.target.value)} />
+                  <div className="senha-linha">
+                    <input id="senha" type={verSenha ? "text" : "password"} autoComplete="current-password" placeholder="Pelo menos 6 caracteres" value={senha} onChange={(e) => setSenha(e.target.value)} />
+                    <button className="mostrar-senha" type="button" aria-pressed={verSenha} onClick={() => setVerSenha((v) => !v)}>{verSenha ? "Ocultar" : "Mostrar"}</button>
+                  </div>
                   <p className="dica" style={{ marginTop: 6 }}>Use sua senha para entrar ou escolha uma senha para criar sua conta.</p>
                 </div>
                 <p className="erro" role="alert">{erro}</p>

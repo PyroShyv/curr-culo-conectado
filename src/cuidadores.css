@@ -451,6 +451,18 @@ label.op input { width: 21px; height: 21px; margin: 0; flex: none; accent-color:
   white-space: pre-wrap;
 }
 
+/* ---------- tela de acesso ---------- */
+.acesso-foto { position: relative; margin: 0; height: 250px; border-radius: 14px; overflow: hidden; border: 1px solid var(--c-border); background: var(--green); }
+.acesso-foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+.acesso-foto figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 14px 11px; font-size: .9rem; font-weight: 700; color: var(--c-surface); background: linear-gradient(to top, color-mix(in oklab, var(--forest-deep) 84%, transparent), transparent); }
+.senha-linha { display: flex; gap: 8px; align-items: stretch; }
+.senha-linha input { flex: 1; min-width: 0; }
+.mostrar-senha { appearance: none; font: inherit; font-size: .92rem; font-weight: 700; color: var(--forest); background: var(--c-surface-soft); border: 1px solid var(--c-border); border-radius: 11px; min-height: 50px; padding: 0 14px; cursor: pointer; flex: none; }
+.mostrar-senha:hover { background: var(--green); border-color: #B9C9BD; }
+.acesso-bloco { display: flex; flex-direction: column; gap: 14px; }
+.acesso-passo { display: flex; gap: 10px; align-items: flex-start; font-size: .94rem; color: var(--c-muted); }
+.acesso-passo i { width: 22px; height: 22px; border-radius: 50%; background: var(--c-accent-soft); color: #765A35; font-style: normal; font-weight: 800; font-size: .78rem; display: flex; align-items: center; justify-content: center; flex: none; margin-top: 2px; }
+
 @page { size: A4 portrait; margin: 16mm; }
 @media print {
   /* Only the document and its ancestors may print, including when hosting injects a badge outside the app. */
