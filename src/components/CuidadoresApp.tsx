@@ -671,25 +671,23 @@ export function CuidadoresApp() {
   else if (view === "comunidade") corpo = <Comunidade userId={userId} admin={admin} cidades={cidadesComunidade} cidadeInicial={rec?.cidade?.trim() ?? ""} onEntrar={() => ir("inicio")} />;
   else corpo = telaInicio();
 
-  return (
-    <SidebarProvider>
-      <MenuLateral
-        ativo={view === "comunidade" ? "comunidade" : view === "cadastro" || view === "pronto" ? "meu" : abaAtiva}
-        logado={!!userId} admin={admin} email={emailLogado}
-        onIr={(v) => { if (v === "buscar") carregarLista(); if (v === "meu") { if (rec) ir(rec.done ? "pronto" : "cadastro"); else ir("inicio"); } else ir(v); }}
-        onSair={sair}
-      />
-      <SidebarInset>
+  const pagina = (
     <div className="cuid-body">
       <div className="wrap">
         <header className="topo">
           <div className="menu-lateral-topo">
-            <SidebarTrigger aria-label="Abrir menu" />
+            {userId && <SidebarTrigger aria-label="Abrir menu" />}
             <p className="marca">
               <span className="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg></span>
               Cuidadores de Idosos
             </p>
           </div>
+          {!userId && (
+            <nav className="abas" aria-label="Principal">
+              <button className="aba" type="button" aria-current={abaAtiva === "inicio" ? "page" : undefined} onClick={() => ir("inicio")}>Início</button>
+              <button className="aba" type="button" aria-current={abaAtiva === "buscar" ? "page" : undefined} onClick={() => { carregarLista(); ir("buscar"); }}>Buscar cuidadores</button>
+            </nav>
+          )}
         </header>
         <main tabIndex={-1}><div className={`miolo${largo ? " largo" : ""}`}>{corpo}</div></main>
         <p className="rodape">Os currículos ficam salvos com segurança no nosso banco de dados.</p>
@@ -698,7 +696,17 @@ export function CuidadoresApp() {
       {imprimindo && <div id="area-impressao"><CurriculoImpressao r={imprimindo} modelo={modelo} /></div>}
       {aviso && <div className="aviso" role="status" aria-live="polite">{aviso}</div>}
     </div>
-      </SidebarInset>
+  );
+  if (!userId) return pagina;
+  return (
+    <SidebarProvider>
+      <MenuLateral
+        ativo={view === "comunidade" ? "comunidade" : view === "cadastro" || view === "pronto" ? "meu" : abaAtiva}
+        logado={!!userId} admin={admin} email={emailLogado}
+        onIr={(v) => { if (v === "buscar") carregarLista(); if (v === "meu") { if (rec) ir(rec.done ? "pronto" : "cadastro"); else ir("inicio"); } else ir(v); }}
+        onSair={sair}
+      />
+      <SidebarInset>{pagina}</SidebarInset>
     </SidebarProvider>
   );
 }

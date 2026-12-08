@@ -15,4 +15,4 @@
 - [ ] Adicionar dois modelos comuns, manter foto opcional e compartilhamento por link.
 - [ ] Reforçar salvamento automático e manter contato somente por WhatsApp.
 - [ ] Testar permissões e os fluxos de administração e currículo.
-- [ ] Comunidade: etapa futura, aguardando solicitação de implementação.
+- [x] Comunidade: chat por cidade, sem palavrões e sem fotos; menu lateral para quem entrou.

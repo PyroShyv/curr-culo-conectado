@@ -39,3 +39,5 @@ use the editor.
 - Restrict print output to the document subtree and its ancestors so hosting-injected interface elements never enter PDFs.
 - Delete accounts only through authenticated administrator functions, reject self-deletion, revoke roles through the transactional guard, and explicitly clean up curricula because their user IDs do not cascade from Auth.
 <!-- AGENT-MEMORY:END -->
+- Community chat lives in `mensagens_comunidade`, one room per city; the profanity/photo filter in `src/lib/comunidade.ts` must stay in sync with the DB trigger `validar_mensagem_comunidade`, which is the real enforcement.
+- The sidebar menu shows only for signed-in users; the login screen keeps its simple top tabs.
