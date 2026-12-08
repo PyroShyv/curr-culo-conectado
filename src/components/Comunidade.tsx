@@ -69,6 +69,15 @@ export function Comunidade({ userId, admin, cidades, cidadeInicial, onEntrar }: 
     );
   }
 
+  if (cidades.length === 0) {
+    return (
+      <section className="card com-card">
+        <h1>Comunidade</h1>
+        <p className="dica">Informe sua cidade no seu currículo para entrar no chat da sua cidade.</p>
+      </section>
+    );
+  }
+
   return (
     <section className="card com-card">
       <div className="com-topo">

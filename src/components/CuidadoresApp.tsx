@@ -668,7 +668,7 @@ export function CuidadoresApp() {
   else if (view === "pronto" && rec) corpo = telaPronto();
   else if (view === "curriculo") corpo = telaCurriculo();
   else if (view === "buscar") corpo = telaBusca();
-  else if (view === "comunidade") corpo = <Comunidade userId={userId} admin={admin} cidades={cidadesComunidade} cidadeInicial={rec?.cidade?.trim() ?? ""} onEntrar={() => ir("inicio")} />;
+  else if (view === "comunidade") corpo = <Comunidade userId={userId} admin={admin} cidades={admin ? cidadesComunidade : (rec?.cidade?.trim() ? [rec.cidade.trim()] : [])} cidadeInicial={rec?.cidade?.trim() ?? ""} onEntrar={() => ir("inicio")} />;
   else corpo = telaInicio();
 
   const pagina = (
